@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="默认封面"><rect width="1200" height="675" fill="#e2e8f0"/><circle cx="925" cy="165" r="80" fill="#f8fafc"/><path d="M0 675V470l310-240 280 220 200-150 410 330v45" fill="#94a3b8"/><path d="M0 675V560l370-210 430 325" fill="#64748b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="月光下的湖和远山">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0c1b36"/><stop offset=".48" stop-color="#234964"/>
+      <stop offset=".76" stop-color="#df9479"/><stop offset="1" stop-color="#102943"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#bf8072"/><stop offset=".22" stop-color="#42617b"/><stop offset="1" stop-color="#102840"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop stop-color="#ffcf92" stop-opacity=".38"/><stop offset="1" stop-color="#ffbc76" stop-opacity="0"/></radialGradient>
+    <g id="stars" fill="#fff6cb">
+      <circle cx="55" cy="78" r="1.5"/><circle cx="94" cy="183" r="1.1"/><circle cx="217" cy="120" r="2"/>
+      <circle cx="176" cy="241" r=".8"/><circle cx="153" cy="33" r="1"/><circle cx="383" cy="90" r="1.6"/>
+      <circle cx="326" cy="199" r="1"/><circle cx="433" cy="276" r="1.5"/><circle cx="353" cy="310" r="1"/>
+    </g>
+    <path id="fir" d="M0 0l-9-4 5-8-11 1 10-19-7 2 9-21-5 2 8-26 8 26-5-2 9 21-7-2 10 19-11-1 5 8z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+  <use href="#stars"/><use href="#stars" x="438" y="-26"/><use href="#stars" x="865" y="48"/><use href="#stars" x="1218" y="-18"/>
+  <circle cx="1190" cy="257" r="240" fill="url(#halo)"/>
+  <circle cx="1190" cy="257" r="60" fill="#ffebc3"/>
+  <path fill="#9d7881" d="M0 625l218-215 118 70 52-10 272 150 176-45 60 9 189-123 93 60 200-135 222 123v200H0z"/>
+  <path fill="#525875" d="M0 478l183 53 44-16 187 73 51-33 280 103 114-37 39 7 212-82 85 16 238-131 167 74v210H0z"/>
+  <path fill="#30435f" d="M0 400l236 147 52-9 272 90 220 48 203-35 225-70 54 10 338-150v291H0z"/>
+  <path fill="url(#water)" d="M0 667h1600v233H0z"/>
+  <path fill="none" stroke="#ffd69b" opacity=".65" stroke-width="3" d="M1150 674h74m-86 8h116m-87 9h73m-135 8h102m-36 12h130m-173 12h114m-155 13h99m26 0h150m-137 15h72"/>
+  <g fill="#152d46">
+    <path d="M0 517l260 92 164 37 260 35-684 26zM1600 491l-178 82-102 68-234 33 514 24z"/>
+    <use href="#fir" transform="translate(1318 646) scale(1.1)"/><use href="#fir" transform="translate(1350 631) scale(1.4)"/>
+    <use href="#fir" transform="translate(1381 616) scale(.9)"/><use href="#fir" transform="translate(1411 602) scale(1.6)"/>
+  </g>
+  <g fill="#0a1c31">
+    <path d="M0 610l323 109 219 44 280 137H0zM1600 673l-292 90-304 137h596z"/>
+    <use href="#fir" transform="translate(90 664) scale(4.7)"/><use href="#fir" transform="translate(188 705) scale(3.2)"/>
+    <use href="#fir" transform="translate(255 719) scale(2.5)"/><use href="#fir" transform="translate(350 748) scale(1.6)"/>
+    <use href="#fir" transform="translate(1420 752) scale(2.2)"/><use href="#fir" transform="translate(1510 734) scale(3.6)"/>
+  </g>
+</svg>

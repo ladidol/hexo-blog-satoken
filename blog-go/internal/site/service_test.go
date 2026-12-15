@@ -138,7 +138,10 @@ func TestSiteInitialHomeUsesPersistedPublicCountsAndProtocol(t *testing.T) {
 	if _, err := time.Parse("2006-01-02", w["websiteCreateTime"].(string)); err != nil {
 		t.Fatal(err)
 	}
-	for _, key := range []string{"websiteIntro", "websiteNotice", "websiteRecordNo", "github", "gitee", "qq", "weiXinQRCode", "alipayQRCode"} {
+	if w["websiteIntro"] != "记录生活，分享所学" {
+		t.Fatalf("missing local introduction: %v", w["websiteIntro"])
+	}
+	for _, key := range []string{"websiteNotice", "websiteRecordNo", "github", "gitee", "qq", "weiXinQRCode", "alipayQRCode"} {
 		if w[key] != "" {
 			t.Fatalf("unexpected default %s=%v", key, w[key])
 		}

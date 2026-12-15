@@ -262,13 +262,23 @@ export default {
     // 初始化
     init() {
       document.title = this.blogInfo.websiteConfig.websiteName;
-      // 一言Api进行打字机循环输出效果
+      // Prefer a configured introduction. A quote is optional on older sites.
+      const intro = this.blogInfo.websiteConfig.websiteIntro;
+      if (intro) {
+        this.obj.output = intro;
+        return;
+      }
       fetch("https://v1.hitokoto.cn?c=i")
         .then(res => {
+          if (!res.ok) throw new Error("Quote unavailable");
           return res.json();
         })
         .then(({ hitokoto }) => {
+          if (!hitokoto) throw new Error("Empty quote");
           this.initTyped(hitokoto);
+        })
+        .catch(() => {
+          this.obj.output = this.blogInfo.websiteConfig.websiteNotice || "记录生活，分享所学";
         });
     },
     listHomeTalks() {

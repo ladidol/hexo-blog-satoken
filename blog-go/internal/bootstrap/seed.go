@@ -73,7 +73,7 @@ func Seed(ctx context.Context, tx *sql.Tx, cfg platform.Config) (err error) {
 	websocketURL := strings.Replace(strings.Replace(publicURL, "https://", "wss://", 1), "http://", "ws://", 1) + "/websocket"
 	website := platform.Object{
 		"websiteAvatar": avatarURL, "websiteName": "本地博客", "websiteAuthor": "本地开发者",
-		"websiteIntro": "", "websiteNotice": "", "websiteCreateTime": now.Format("2006-01-02"),
+		"websiteIntro": "记录生活，分享所学", "websiteNotice": "", "websiteCreateTime": now.Format("2006-01-02"),
 		"websiteRecordNo": "", "socialLoginList": []string{"qq", "weibo"}, "socialUrlList": []string{},
 		"qq": "", "github": "", "gitee": "", "touristAvatar": avatarURL, "userAvatar": avatarURL,
 		"isCommentReview": 1, "isMessageReview": 1, "isEmailNotice": 0, "isReward": 0,
