@@ -1,172 +1,54 @@
-<p align=center>
-  <a href="http://blog.ladidol.top">
-    <img src="https://figurebed-ladidol.oss-cn-chengdu.aliyuncs.com/img/202212280133505.png" alt="小小的个人博客" style="border-radius: 50%">
-  </a>
-</p>
+# Hexo Blog · Sa-Token
 
+[English](README.en.md) · [运行与备份](docs/deployment.md) · [Go 配置](blog-go/README.md) · [参与开发](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
 
+一套 Vue 读者端和管理端，两种后端可选。用 **Go + SQLite** 可以在本机写 Markdown、上传图片、管理评论，所有内容保存在一个数据目录里。维护原有 MySQL 站点时，可以继续使用 **Spring Boot + Sa-Token**。
 
-<p align="center">
-   <a target="_blank" href="https://github.com/ladidol/hexo-blog-satoken">
-      <img src="https://img.shields.io/hexpm/l/plug.svg"/>
-      <img src="https://img.shields.io/badge/Go-1.22+-00ADD8.svg"/>
-      <img src="https://img.shields.io/badge/Gin-1.10.1-00ADD8.svg"/>
-      <img src="https://img.shields.io/badge/SQLite-003B57.svg"/>
-      <img src="https://img.shields.io/badge/JDK-1.8+-green.svg"/>
-      <img src="https://img.shields.io/badge/springboot-2.4.2.RELEASE-green"/>
-      <img src="https://img.shields.io/badge/vue-2.5.17-green"/>
-      <img src="https://img.shields.io/badge/mysql-8.0.20-green"/>
-      <img src="https://img.shields.io/badge/mybatis--plus-3.4.0-green"/>
-      <img src="https://img.shields.io/badge/redis-6.0.5-green"/>
-      <img src="https://img.shields.io/badge/elasticsearch-7.9.2-green"/>
-      <img src="https://img.shields.io/badge/rabbitmq-3.8.5-green"/>
-   </a>
-</p>
+![新建 Go 博客的读者端首页，显示本地山湖封面](docs/screenshots/reader.png)
 
+## 在一个终端里试用
 
-
-## 项目介绍
-
-项目现提供 **Java 和 Go 两套后端**，共用原 Vue 博客读者端（C 端）与管理端（B 端）。新增的 Go 版本使用 **Gin + database/sql + SQLite**，兼容原前端接口，默认使用本地数据库和文件存储。
-
-| 后端版本 | 目录 | 技术栈与运行方式 |
-| --- | --- | --- |
-| Java 原版 | [blog-springboot](blog-springboot/) | Spring Boot + MyBatisPlus + MySQL，配套服务按原配置部署 |
-| Go 新版 | [blog-go](blog-go/README.md) | Gin + SQLite，单进程本地运行，无需启动 Java、MySQL、Redis 或消息队列 |
-
-本地使用时选择一套后端，并先启动后端，再启动前端；前端的网站配置由后端动态加载。Go 版本首次启动会创建独立 SQLite 数据库和初始内容，不会自动导入原 MySQL 数据。
-
-## 项目目录
-
-```text
-hexo-blog-satoken
-├── blog-go          -- Go 后端、启停脚本与本地运行文档
-├── blog-springboot  -- Java 后端
-└── blog-vue
-    ├── blog         -- 博客读者端（C 端）
-    └── admin        -- 后台管理端（B 端）
-```
-
-## Go 版本本地运行
-
-需要 Go 1.22 或以上、C 编译器（macOS Command Line Tools / Linux gcc）、Bash、Python 3.9 或以上，以及 Node/npm。本次已验证 macOS arm64、Go 1.22.5、Node 24.16.0。
-
-从仓库根目录进入 Go 模块并启动后端：
+准备 Go 1.22+、C 编译器、Bash、Python 3.9+ 和 Node.js / npm。推荐 Linux 或 macOS，Windows 请在 WSL 2 的 Linux 主目录内克隆和运行。首次构建需要联网。
 
 ```bash
-cd blog-go
-scripts/start.sh
+git clone https://github.com/ladidol/hexo-blog-satoken.git
+cd hexo-blog-satoken/blog-go
+bash scripts/preview.sh
 ```
 
-首次空库初始化的管理员用户名为 `localadmin@example.test`，随机密码保存在 `data/initial-admin.txt`。在 `blog-go` 目录读取：
+脚本在独立副本中构建两个前端。看到两个网址后，打开 [读者端](http://localhost:8080) 和 [管理端](http://localhost:8081)。以后再次运行会复用构建结果。在这个终端按 **Ctrl+C** 可同时停止三个服务。
 
-```bash
-cat data/initial-admin.txt
-```
+首次创建空库时会生成本地管理员。另开终端，在 `blog-go` 目录运行 `cat data/initial-admin.txt` 查看随机密码。请勿将此文件上传或截图分享。
 
-准备并构建原 C/B 端的独立副本，原前端源码保持不变：
-
-```bash
-python3 scripts/prepare-frontends.py --build
-```
-
-分别打开两个终端，均进入仓库的 `blog-go` 目录，运行对应预览服务：
-
-```bash
-# 终端一：博客 C 端
-python3 scripts/prepare-frontends.py --serve blog
-```
-
-```bash
-# 终端二：管理 B 端
-python3 scripts/prepare-frontends.py --serve admin
-```
-
-| 服务 | 本地地址 |
+| 试一试 | 本地入口 |
 | --- | --- |
-| 博客 C 端 | [http://localhost:8080](http://localhost:8080) |
-| 管理 B 端 | [http://localhost:8081](http://localhost:8081) |
-| Go 后端健康检查 | [http://localhost:8888/healthz](http://localhost:8888/healthz) |
+| 阅读第一篇文章，刷新页面验证直达链接 | [localhost:8080/articles/1](http://localhost:8080/articles/1) |
+| 登录后，在「文章管理」里编辑文章，再回到读者端刷新 | [localhost:8081/login](http://localhost:8081/login) |
+| 检查服务和 SQLite 是否就绪 | [localhost:8888/healthz](http://localhost:8888/healthz) |
 
-两端统一使用 `localhost`，以保持登录 Cookie 的主机名一致。预览服务把前端 `/api` 请求代理到 Go 后端；采用生产构建预览，兼容原 B 端旧开发服务器在 Node 24 下的 `http_parser` 问题。
+| Markdown 阅读与目录 | 后台访问统计 |
+| --- | --- |
+| [![文章正文、目录和分类](docs/screenshots/article.png)](docs/screenshots/article.png) | [![管理端仪表盘](docs/screenshots/admin.png)](docs/screenshots/admin.png) |
 
-停止后端或执行自动化验证，也在 `blog-go` 目录运行：
+## 选择后端
+
+| | [Go 版](blog-go/README.md) | [Java 版](blog-springboot/) |
+| --- | --- | --- |
+| 适合 | 本地试用、单机博客、接口开发 | 维护原有 Java 服务、研究分布式组件 |
+| 服务 | Gin、SQLite、本地文件、WebSocket | Spring Boot、MyBatis-Plus、MySQL、Redis、RabbitMQ |
+| 起点 | [预览、配置与备份](docs/deployment.md) | [数据库脚本](blog-springboot/src/main/doc/db/init_blog.sql) · [Java 实现笔记](项目接口实现细节.md) |
+
+两套后端共用 [读者端](blog-vue/blog/) 和 [管理端](blog-vue/admin/)。Go 版本独立建库，不会导入 MySQL。默认预览使用本机回环地址，外部邮件、社交登录和云存储需要额外配置。前端部分字体、图标和第三方 SDK 仍来自外网。
+
+## 开发与验证
+
+在 `blog-go` 目录执行。第二条命令需要已构建两端并释放 8080、8081、8888 端口。
 
 ```bash
-scripts/stop.sh
-scripts/verify.sh
+bash scripts/verify.sh
+python3 scripts/check-preview.py
 ```
 
-前端预览在各自终端按 `Ctrl+C` 停止。后端数据保存在 `data/`，正常停止与重启会保留内容，重启后需要重新登录。
+[自动化检查](.github/workflows/verify.yml) 覆盖 Go 测试、数据竞态、静态检查、构建和前端联调。遇到问题请附系统、版本、复现步骤及脱敏后的报错。[提交问题](https://github.com/ladidol/hexo-blog-satoken/issues/new)
 
-Go 版本通过 `BLOG_*` 环境变量配置，不自动读取 `.env` 或原 Java 的 `application-prod.yml`。SMTP、QQ/微博、OSS 等外部服务默认未启用，需要单独配置；本次仅完成受控测试，真实外部服务尚未联调。
-
-完整配置、启停、备份和验证说明见 [Go 后端运行文档](blog-go/README.md)，实际前后端联调结果见 [本地验收记录](blog-go/docs/local-verification.md)。
-
-## 原项目演示地址
-
-**项目链接：** [blog.ladidol.top](http://blog.ladidol.top)
-
-**后台链接：** [admin.ladidol.top](http://admin.ladidol.top)
-
-测试账号：test@qq.com，密码：123456，可登入后台查看。
-
-**Github地址：**[ladidol/hexo-blog-satoken (github.com)](https://github.com/ladidol/hexo-blog-satoken)
-
-
-
-## 技术介绍
-
-**前端：** vue + vuex + vue-router + axios + vuetify + element + echarts
-
-**Java 后端：** SpringBoot + nginx + docker + SpringSecurity + Swagger2 + MyBatisPlus + Mysql + Redis + elasticsearch + RabbitMQ + MaxWell + Websocket
-
-**Go 后端：** Gin + database/sql + SQLite + gorilla/websocket，本地文件存储及可选 OSS、SMTP、QQ/微博适配。
-
-**Java 版本其他集成：** 接入QQ，微博第三方登录，接入腾讯云人机验证、websocket
-
-
-
-
-
-## Java 后端目录
-
-```
-blog-springboot
-├── annotation    --  自定义注解
-├── aspect        --  aop模块
-├── config        --  配置模块
-├── constant      --  常量模块
-├── consumer      --  MQ消费者模块
-├── controller    --  控制器模块
-├── mapper        --  框架核心模块
-├── dto           --  dto模块
-├── enums         --  枚举模块
-├── exception     --  自定义异常模块
-├── handler       --  处理器模块（一些自定义处理器）
-├── service       --  服务模块
-├── strategy      --  策略模块（用于扩展第三方登录，搜索模式，上传文件模式等策略）
-├── util          --  工具类模块
-└── vo            --  vo模块
-```
-
-## 项目特点
-
-- 前台参考"Hexo"的"Butterfly"设计，美观简洁，响应式体验好。
-- 后台参考"element-admin"设计，侧边栏，历史标签，面包屑自动生成。
-- 采用Markdown编辑器，写法简单。
-- 评论支持表情输入回复等，样式参考Valine。
-- 添加音乐播放器，支持在线搜索歌曲。
-- 前后端分离部署，适应当前潮流。
-- 接入第三方登录，减少注册成本。
-- 支持发布说说，随时分享趣事。
-- 留言采用弹幕墙，更加炫酷。
-- 支持代码高亮和复制，图片预览，深色模式等功能，提升用户体验。
-- 搜索文章支持高亮分词，响应速度快。
-- 新增文章目录、推荐文章等功能，优化用户体验。
-- 新增在线聊天室，支持撤回、语音输入、统计未读数量等功能。
-- Java 版本通过 AOP 注解实现日志管理，Go 版本通过路由审计记录操作日志。
-- 支持动态权限修改，采用RBAC模型，前端菜单和后台权限实时更新。
-- 后台管理支持修改背景图片，博客配置等信息，操作简单，支持上传相册。
-- Java 版本支持 Elasticsearch / MySQL 搜索模式；Go 版本使用 SQLite 完成文章检索。两套后端均提供本地文件与 OSS 上传适配。
-- 代码遵循阿里巴巴开发规范，利于开发者学习。
+界面参考 Hexo Butterfly、Element Admin 和 Valine。代码与资源的授权范围见 [授权说明](docs/licensing.md)。

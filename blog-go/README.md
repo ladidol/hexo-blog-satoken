@@ -2,9 +2,15 @@
 
 本目录在原仓库中提供独立 Go 后端，使用 Gin、SQLite 和本地文件存储，兼容原 `blog-vue/blog`（C 端）与 `blog-vue/admin`（B 端）。不依赖原 Java 进程、Redis、MySQL 或消息队列；默认不会启用 SMTP、QQ、微博、OSS 或 IP 地区查询。
 
+## 一条命令预览整个博客
+
+在本目录执行 `bash scripts/preview.sh`。首次运行会准备读者端和管理端，在各自的副本中构建，再以一个前台进程启动 [首页](http://localhost:8080)、[后台](http://localhost:8081) 和 [API](http://localhost:8888/healthz)。新库的初始账号保存在 `data/initial-admin.txt`。按 Ctrl+C 停止，不要同时运行 `start.sh`。
+
+脚本会校验原始源码和已有副本，复用已构建的静态文件。`--rebuild` 可重新构建未修改过的副本。来源发生变化后选择新目录，例如 `BLOG_PREVIEW_DIR=.local-frontends-v2 bash scripts/preview.sh`。二进制也可直接通过 `-preview <目录>` 读取 `blog/dist` 和 `admin/dist`。不传参数仍然只启动 API。详见 [部署与备份](../docs/deployment.md)。
+
 ## 前置与目录
 
-本次验证环境为 macOS arm64、Go 1.22.5、CGO=1、Node 24.16.0、npm 12.0.2、Python 3.9.6。需要 Go 1.22 或以上、可用的 C 编译器（macOS Command Line Tools / Linux gcc）、Bash、Python 3.9 或以上，以及 Node/npm。
+需要 Go 1.22 或以上、可用的 C 编译器（macOS Command Line Tools / Linux gcc）、Bash、Python 3.9 或以上，以及 Node/npm。联合预览在 Ubuntu 24.04（WSL 2）、Go 1.22.2、Node 18.19.1 上验证。此前的独立预览验证环境见 [历史记录](docs/local-verification.md)。
 
 | 路径 | 用途 |
 | --- | --- |
@@ -12,12 +18,13 @@
 | `data/files/` | 默认图片、语音、导出文件和初始资源 |
 | `data/initial-admin.txt` | 首次空库生成的管理员用户名与随机密码，权限 0600 |
 | `bin/blog-server` | 启动脚本构建的后端 |
+| `bin/blog-preview` | 同时提供两个静态站点和 API 的前台进程 |
 | `bin/blog.pid`、`bin/blog.log` | 本目录拥有的进程元数据与运行日志 |
 | `.local-frontends/{blog,admin}` | 原前端副本及各自的依赖、构建结果 |
 
 这些运行产物均已被 `blog-go/.gitignore` 排除。初始账号仅在首次空库初始化时创建；重复启动不会覆盖账号、角色配置、文章或文件。
 
-## 启动后端
+## 独立启动后端
 
 在本目录运行：
 
@@ -48,7 +55,7 @@ scripts/start.sh
 
 脚本不自动读取 `.env` 或原 Java 配置。可参考 [.env.example](.env.example)，在当前终端显式导出所需变量。原 `application-prod.yml` 不是 Go 配置来源。
 
-## 准备并运行原两端
+## 独立准备并运行原两端
 
 ```bash
 python3 scripts/prepare-frontends.py --build
@@ -71,6 +78,8 @@ C 端固定为 [http://localhost:8080](http://localhost:8080)，B 端为 [http:/
 生产构建预览解决了原 B 端旧开发服务器在 Node 24 下 `process.binding('http_parser')` 不可用的问题，未更改业务页面或依赖锁定版本。`--serve` 只运行已有 `dist`，不再次复制或安装；按 Ctrl+C 停止各自的预览终端。可通过 `--output` 指向其他已构建副本，通过 `--backend` 指定其他本机 HTTP 后端。`--port` 仅用于隔离测试或显式自定义端口，调整后应同步后端允许的 Origin。
 
 ## 停止、重启与备份
+
+以下命令适用于 `start.sh` 启动的独立 API。联合预览请在原终端按 Ctrl+C。
 
 ```bash
 scripts/stop.sh
@@ -133,4 +142,4 @@ scripts/verify.sh
 - `TestTwoClients`：真实双 WebSocket、WAV 读回、撤回、人数和重连历史。
 - 其他集成测试覆盖受控 SMTP/OAuth/OSS、验证码并发/过期、前端副本/代理，以及真实页面发现的兼容回归。
 
-自动接口测试不能替代浏览器页面验收。逐 FR 的实际页面、网络和运行证据见 [docs/local-verification.md](docs/local-verification.md)。本次交付验证针对本机单实例，不包含容量承诺。
+预览测试可在构建前端后运行 `python3 scripts/check-preview.py`，它使用临时数据目录，要求三个端口均空闲。历史页面和网络验收见 [docs/local-verification.md](docs/local-verification.md)，联合预览的实际截图和运行结果见 [验证记录](../docs/verification.md)。

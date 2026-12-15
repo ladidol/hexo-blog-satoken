@@ -1,0 +1,5 @@
+# 授权说明 · Licensing
+
+仓库未声明一份覆盖所有目录的统一许可证。依赖、内嵌组件、字体、图片和外部服务各有自己的授权范围。例如读者端内嵌的 [zw-player](../blog-vue/blog/src/components/zw-player/package.json) 在包清单中声明了 ISC。该声明不适用于仓库的其他部分。
+
+There is no blanket license for this repository. Dependencies, bundled components, fonts, images and external services retain their respective terms. The ISC declaration in the bundled [zw-player package](../blog-vue/blog/src/components/zw-player/package.json) applies to that component only.
