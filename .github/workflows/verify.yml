@@ -1,0 +1,49 @@
+name: Verify local blog
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+          cache-dependency-path: blog-go/go.sum
+      - name: Test, race, vet and build
+        working-directory: blog-go
+        run: bash scripts/verify.sh
+
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: blog-go/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: blog-vue/*/package-lock.json
+      - name: Build Vue and exercise all three local ports
+        working-directory: blog-go
+        run: |
+          python3 scripts/prepare-frontends.py --build
+          python3 scripts/check-preview.py
+          git diff --exit-code -- ../blog-vue
