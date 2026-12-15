@@ -427,6 +427,25 @@ func TestHubSlowConsumerIsolationAndCancellation(t *testing.T) {
 
 func TestChatRejectsMalformedPolicyAndOversizedFrames(t *testing.T) {
 	f := setup(t)
+	expectRejection := func(t *testing.T, c *websocket.Conn, code int) {
+		t.Helper()
+		// A previous peer can finish unregistering after this connection's
+		// initial count. Only presence notifications may precede the close.
+		must(t, c.SetReadDeadline(time.Now().Add(4*time.Second)))
+		for {
+			var frame chat.Frame
+			err := c.ReadJSON(&frame)
+			if websocket.IsCloseError(err, code) {
+				break
+			}
+			if err != nil || frame.Type != 1 {
+				t.Fatalf("expected close %d, got frame type %d, err=%v", code, frame.Type, err)
+			}
+		}
+		if count(t, f, "SELECT count(*) FROM tb_chat_record") != 0 {
+			t.Fatal("invalid frame persisted a record")
+		}
+	}
 	for _, test := range []struct {
 		name    string
 		payload []byte
@@ -444,21 +463,12 @@ func TestChatRejectsMalformedPolicyAndOversizedFrames(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			c, _, _ := dial(t, f, nil)
 			must(t, c.WriteMessage(websocket.TextMessage, test.payload))
-			_, _, err := c.ReadMessage()
-			if !websocket.IsCloseError(err, test.code) {
-				t.Fatalf("close=%v want %d", err, test.code)
-			}
-			if count(t, f, "SELECT count(*) FROM tb_chat_record") != 0 {
-				t.Fatal("invalid frame persisted a record")
-			}
+			expectRejection(t, c, test.code)
 		})
 	}
 	c, _, _ := dial(t, f, nil)
 	must(t, c.WriteJSON(textFrame(strings.Repeat("界", 1001))))
-	_, _, err := c.ReadMessage()
-	if !websocket.IsCloseError(err, 1008) {
-		t.Fatalf("long content close=%v", err)
-	}
+	expectRejection(t, c, 1008)
 }
 
 func TestChatWriteFailuresNeverBroadcastAndCompensateVoice(t *testing.T) {
