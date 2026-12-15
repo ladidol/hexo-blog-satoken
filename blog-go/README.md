@@ -1,5 +1,7 @@
 # Go 博客后端：本地运行与验收
 
+本目录的原创代码采用 [MIT 许可证](LICENSE)。[查看授权范围](../docs/licensing.md)。
+
 本目录在原仓库中提供独立 Go 后端，使用 Gin、SQLite 和本地文件存储，兼容原 `blog-vue/blog`（C 端）与 `blog-vue/admin`（B 端）。不依赖原 Java 进程、Redis、MySQL 或消息队列；默认不会启用 SMTP、QQ、微博、OSS 或 IP 地区查询。
 
 ## 一条命令预览整个博客

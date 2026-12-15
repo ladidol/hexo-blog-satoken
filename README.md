@@ -51,4 +51,4 @@ python3 scripts/check-preview.py
 
 [自动化检查](.github/workflows/verify.yml) 覆盖 Go 测试、数据竞态、静态检查、构建和前端联调。遇到问题请附系统、版本、复现步骤及脱敏后的报错。[提交问题](https://github.com/ladidol/hexo-blog-satoken/issues/new)
 
-界面参考 Hexo Butterfly、Element Admin 和 Valine。代码与资源的授权范围见 [授权说明](docs/licensing.md)。
+Go 后端采用 [MIT 许可证](blog-go/LICENSE)。界面参考 Hexo Butterfly、Element Admin 和 Valine。其他代码与资源的授权范围见 [授权说明](docs/licensing.md)。

@@ -48,4 +48,4 @@ python3 scripts/check-preview.py
 
 [CI workflow](.github/workflows/verify.yml) · [Report a problem](https://github.com/ladidol/hexo-blog-satoken/issues/new) · [Licensing](docs/licensing.md)
 
-The interface draws inspiration from Hexo Butterfly, Element Admin and Valine.
+The Go backend is available under the [MIT License](blog-go/LICENSE). The interface draws inspiration from Hexo Butterfly, Element Admin and Valine.
