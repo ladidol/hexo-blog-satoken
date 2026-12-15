@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"os"
 	"os/signal"
@@ -16,6 +17,12 @@ import (
 
 // 用途：加载配置、接收中断信号并运行唯一 Go 后端。
 func main() {
+	preview := flag.String("preview", "", "serve blog/dist and admin/dist from this directory on localhost:8080 and :8081")
+	flag.Parse()
+	if flag.NArg() != 0 {
+		flag.Usage()
+		os.Exit(2)
+	}
 	gin.SetMode(gin.ReleaseMode)
 	cfg, err := platform.LoadConfig()
 	if err != nil {
@@ -30,7 +37,7 @@ func main() {
 		os.Exit(1)
 	}
 	fmt.Fprintf(os.Stderr, "本地管理员初始凭据文件：%s\n", filepath.Join(cfg.DataDir, "initial-admin.txt"))
-	if err := instance.Run(ctx); err != nil {
+	if err := instance.RunWithPreview(ctx, *preview); err != nil {
 		fmt.Fprintln(os.Stderr, "本地博客运行失败：", err)
 		os.Exit(1)
 	}

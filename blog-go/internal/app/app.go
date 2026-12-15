@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -123,25 +124,38 @@ func New(ctx context.Context, cfg platform.Config) (instance *App, err error) {
 }
 
 // 用途：监听本机并响应取消信号，优雅清理拥有的资源。
-func (a *App) Run(ctx context.Context) (err error) {
-	var serverFinished chan struct{}
+func (a *App) Run(ctx context.Context) error {
+	return a.RunWithPreview(ctx, "")
+}
+
+// RunWithPreview binds all requested ports before accepting any requests.
+// An empty directory preserves the API-only default.
+func (a *App) RunWithPreview(ctx context.Context, dir string) (err error) {
+	servers := []*http.Server{a.HTTP}
+	var listeners []net.Listener
+	var serving sync.WaitGroup
 	defer func() {
 		shutdownContext, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if a.HTTP != nil {
-			if shutdownErr := a.HTTP.Shutdown(shutdownContext); shutdownErr != nil {
-				_ = a.HTTP.Close()
+		for _, server := range servers {
+			if server == nil {
+				continue
+			}
+			if shutdownErr := server.Shutdown(shutdownContext); shutdownErr != nil {
+				_ = server.Close()
 				err = errors.Join(err, shutdownErr)
 			}
 		}
+		// Also release any ports bound before a later listen failed.
+		for _, listener := range listeners {
+			_ = listener.Close()
+		}
+		serving.Wait()
 		if a.Chat != nil {
 			err = errors.Join(err, a.Chat.Close(shutdownContext))
 		}
 		if a.DB != nil {
 			err = errors.Join(err, a.DB.Close())
-		}
-		if serverFinished != nil {
-			<-serverFinished
 		}
 	}()
 	if ctx.Err() != nil {
@@ -150,16 +164,37 @@ func (a *App) Run(ctx context.Context) (err error) {
 	if a.HTTP == nil {
 		return errors.New("application HTTP server is required")
 	}
-	listener, err := net.Listen("tcp", a.HTTP.Addr)
-	if err != nil {
-		return fmt.Errorf("listen for HTTP: %w", err)
+	if dir != "" {
+		for i, name := range []string{"blog", "admin"} {
+			handler, err := previewHandler(dir, name, a.HTTP.Handler)
+			if err != nil {
+				return err
+			}
+			servers = append(servers, &http.Server{
+				Addr: fmt.Sprintf("127.0.0.1:%d", 8080+i), Handler: handler,
+				ReadHeaderTimeout: a.HTTP.ReadHeaderTimeout, ReadTimeout: a.HTTP.ReadTimeout,
+				WriteTimeout: a.HTTP.WriteTimeout, IdleTimeout: a.HTTP.IdleTimeout,
+			})
+		}
 	}
-	serverResult := make(chan error, 1)
-	serverFinished = make(chan struct{})
-	go func() {
-		defer close(serverFinished)
-		serverResult <- a.HTTP.Serve(listener)
-	}()
+	for _, server := range servers {
+		listener, err := net.Listen("tcp", server.Addr)
+		if err != nil {
+			return fmt.Errorf("listen for HTTP: %w", err)
+		}
+		listeners = append(listeners, listener)
+	}
+	serverResult := make(chan error, len(servers))
+	for i, server := range servers {
+		serving.Add(1)
+		go func() {
+			defer serving.Done()
+			serverResult <- server.Serve(listeners[i])
+		}()
+	}
+	if dir != "" {
+		log.Print("Blog http://localhost:8080   Admin http://localhost:8081   Ctrl+C to stop")
+	}
 	location := a.Config.TimeZone
 	if location == nil {
 		location = time.Local

@@ -1,6 +1,7 @@
 /data/
 /bin/
 /.local-frontends/
+/.local-frontends-*/
 .env
 .env.*
 !.env.example

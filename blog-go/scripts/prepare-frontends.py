@@ -241,7 +241,8 @@ def main() -> int:
             destination = prepare(args.source_root.resolve() / name, args.output.resolve() / name)
             install_and_build(destination, not args.skip_install, args.build)
             print("Prepared " + str(destination))
-        print("Preview built copies with --serve blog (8080) and --serve admin (8081).")
+        if args.build:
+            print("Preview built copies with --serve blog (8080) and --serve admin (8081).")
         return 0
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print("Preparation failed: " + str(error), file=sys.stderr)
